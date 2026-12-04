@@ -1,0 +1,4 @@
+tools/build-setup-exe/setup_data.h
+extracted/
+__pycache__/
+*.pdb
