@@ -1,7 +1,7 @@
 @echo off
 chcp 1251 >nul
 if not exist "%~dp0ScanMail.ps1" (
-  echo Р¤Р°Р№Р» ScanMail.ps1 РЅРµ РЅР°Р№РґРµРЅ СЂСЏРґРѕРј СЃ СЌС‚РѕР№ РєРѕРјР°РЅРґРѕР№.
+  echo Файл ScanMail.ps1 не найден рядом с этой командой.
   pause
   exit /b 1
 )

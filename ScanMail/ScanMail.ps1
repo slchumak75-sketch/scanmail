@@ -1,4 +1,4 @@
-# ScanMail — наблюдение за папкой сканов и отправка PDF через Mail.ru (SMTP 465, TLS).
+﻿# ScanMail — наблюдение за папкой сканов и отправка PDF через Mail.ru (SMTP 465, TLS).
 # Windows PowerShell 5.1, без сторонних зависимостей.
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing

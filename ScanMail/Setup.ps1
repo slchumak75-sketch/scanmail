@@ -1,4 +1,4 @@
-# Setup.ps1 — установщик ScanMail для Windows 10/11 (Windows PowerShell 5.1).
+﻿# Setup.ps1 — установщик ScanMail для Windows 10/11 (Windows PowerShell 5.1).
 # Работает без сторонних программ. Параметры можно передавать через Setup.cmd.
 param(
     [string]$SourceDir = '',
