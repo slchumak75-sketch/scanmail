@@ -11,6 +11,13 @@ $configPath = Join-Path $base 'config.json'
 $statePath  = Join-Path $base 'state.json'
 $logPath    = Join-Path $base 'log.txt'
 
+trap {
+    $msg = 'Критическая ошибка: ' + $_.Exception.Message
+    try { [IO.File]::AppendAllText($logPath, "$(Get-Date -Format 'HH:mm:ss')  $msg`r`n", (New-Object Text.UTF8Encoding($false))) } catch {}
+    [Windows.Forms.MessageBox]::Show($msg, 'ScanMail', 'OK', 'Error') | Out-Null
+    exit 1
+}
+
 $script:state = @{ folder = ''; files = @{} }
 $script:observed = @{}
 $script:busy = $false
@@ -28,6 +35,7 @@ function Log($text) {
     if ($script:logControl) { $script:logControl.AppendText($line + "`r`n") }
     try { [IO.File]::AppendAllText($logPath, $line + "`r`n", (New-Object Text.UTF8Encoding($false))) } catch {}
 }
+Log 'ScanMail запущен.'
 function Msg($text) { [Windows.Forms.MessageBox]::Show($text, 'ScanMail') | Out-Null }
 function Label-At($text, $x, $y, $w) {
     $c = New-Object Windows.Forms.Label; $c.Text=$text; $c.SetBounds($x,$y,$w,22); $form.Controls.Add($c)
@@ -84,10 +92,12 @@ function Set-Autostart([bool]$enable) {
     if ($enable) {
         $sh = New-Object -ComObject WScript.Shell
         $sc = $sh.CreateShortcut($lnk)
-        $sc.TargetPath = 'powershell.exe'
-        $sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $PSCommandPath + '"'
+        $launcher = Join-Path (Split-Path -Parent $PSCommandPath) 'Запустить.cmd'
+        $sc.TargetPath = $launcher
+        $sc.Arguments = ''
         $sc.WorkingDirectory = Split-Path -Parent $PSCommandPath
         $sc.Description = 'ScanMail — отправка сканов'
+        $sc.WindowStyle = 7
         $sc.Save()
     } else {
         if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
@@ -189,8 +199,14 @@ $save.Add_Click({
     } catch { Msg ("Ошибка настроек: " + $_.Exception.Message) }
 })
 $autostart.Add_Click({
-    try { Set-Autostart $autostart.Checked; Log ($(if ($autostart.Checked) {'Автозапуск включён.'} else {'Автозапуск выключен.'})) }
-    catch { Msg ('Не удалось изменить автозапуск: ' + $_.Exception.Message); $autostart.Checked = -not $autostart.Checked }
+    try {
+        Set-Autostart $autostart.Checked
+        $stateText = if ($autostart.Checked) { 'Автозапуск включён.' } else { 'Автозапуск выключен.' }
+        Log $stateText
+    } catch {
+        Msg ('Не удалось изменить автозапуск: ' + $_.Exception.Message)
+        $autostart.Checked = -not $autostart.Checked
+    }
 })
 $test.Add_Click({
     try {
